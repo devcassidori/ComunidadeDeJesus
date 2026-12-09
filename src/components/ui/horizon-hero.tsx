@@ -42,7 +42,8 @@ export function HorizonHero() {
 
     const composer = new EffectComposer(renderer)
     composer.addPass(new RenderPass(scene, camera))
-    const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth / 2, window.innerHeight / 2), 0.9, 0.5, 0.82)
+    // no celular a cruz ocupa mais da tela: bloom mais contido para ela não virar uma mancha
+    const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth / 2, window.innerHeight / 2), isMobile ? 0.55 : 0.9, isMobile ? 0.35 : 0.5, 0.82)
     composer.addPass(bloom)
 
     const disposables: { dispose: () => void }[] = []
@@ -140,7 +141,9 @@ export function HorizonHero() {
     // ---- Cruz de luz
     const crossBaseY = 175
     const crossGroup = new THREE.Group()
-    const crossMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, 1.0) })
+    const crossHot = isMobile ? new THREE.Color(1.5, 1.12, 0.72) : new THREE.Color(2.4, 1.7, 1.0)
+    const crossFlat = new THREE.Color(1.0, 0.93, 0.8)
+    const crossMat = new THREE.MeshBasicMaterial({ color: crossHot.clone() })
     const vGeo = new THREE.BoxGeometry(9, 120, 9)
     const hGeo = new THREE.BoxGeometry(72, 9, 9)
     const vBar = new THREE.Mesh(vGeo, crossMat)
@@ -150,15 +153,15 @@ export function HorizonHero() {
     // halo
     const haloGeo = new THREE.PlaneGeometry(700, 700)
     const haloMat = new THREE.ShaderMaterial({
-      uniforms: { time: { value: 0 }, intensity: { value: 1 } },
+      uniforms: { time: { value: 0 }, intensity: { value: 1 }, rayAmt: { value: 1 } },
       vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);} `,
       fragmentShader: /* glsl */ `
-        varying vec2 vUv; uniform float time; uniform float intensity;
+        varying vec2 vUv; uniform float time; uniform float intensity; uniform float rayAmt;
         void main() {
           vec2 p = vUv - 0.5; float d = length(p);
           float glow = pow(max(0.0, 1.0 - d * 2.0), 3.0);
           float ang = atan(p.y, p.x);
-          float rays = pow(abs(sin(ang * 8.0 + time * 0.15)), 18.0) * pow(max(0.0, 1.0 - d * 2.0), 1.5) * 0.5;
+          float rays = pow(abs(sin(ang * 8.0 + time * 0.15)), 18.0) * pow(max(0.0, 1.0 - d * 2.0), 1.5) * 0.5 * rayAmt;
           vec3 c = vec3(1.0, 0.72, 0.38) * (glow + rays) * intensity;
           gl_FragColor = vec4(c, (glow + rays) * 0.9 * intensity);
         }`,
@@ -169,9 +172,35 @@ export function HorizonHero() {
     const halo = new THREE.Mesh(haloGeo, haloMat)
     halo.position.set(0, 20, -5)
     crossGroup.add(halo)
+    // aura com o formato da cruz: dá luz própria à cruz mesmo quando o bloom está desligado
+    const auraGeo = new THREE.PlaneGeometry(320, 320)
+    const auraMat = new THREE.ShaderMaterial({
+      uniforms: { intensity: { value: 1 }, time: { value: 0 } },
+      vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);} `,
+      fragmentShader: /* glsl */ `
+        varying vec2 vP; uniform float intensity; uniform float time;
+        float sdBox(vec2 p, vec2 b){ vec2 d = abs(p) - b; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }
+        void main() {
+          float d = min(sdBox(vP, vec2(4.5, 60.0)), sdBox(vP - vec2(0.0, 26.0), vec2(36.0, 4.5)));
+          d = max(d, 0.0);
+          float core = exp(-d / 2.5) * 0.9;
+          float near = exp(-d / 9.0) * 0.55;
+          float far = exp(-d / 38.0) * 0.35 * (0.9 + 0.1 * sin(time * 1.7));
+          vec3 col = vec3(1.0, 0.95, 0.85) * core + vec3(1.0, 0.74, 0.4) * near + vec3(1.0, 0.5, 0.18) * far;
+          float a = (core + near + far) * intensity;
+          gl_FragColor = vec4(col * intensity, a);
+        }`,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    })
+    const aura = new THREE.Mesh(auraGeo, auraMat)
+    aura.position.z = 6 // na frente das barras: o miolo da cruz fica incandescente
+    aura.renderOrder = 2
+    crossGroup.add(aura)
     crossGroup.position.set(0, 60, -420)
     scene.add(crossGroup)
-    disposables.push(crossMat, vGeo, hGeo, haloGeo, haloMat)
+    disposables.push(crossMat, vGeo, hGeo, haloGeo, haloMat, auraGeo, auraMat)
 
     // ---- Montanhas
     const mountains: THREE.Mesh[] = []
@@ -231,6 +260,7 @@ export function HorizonHero() {
       }
       composer.setPixelRatio(renderer.getPixelRatio())
       composer.setSize(window.innerWidth, window.innerHeight)
+      canvasRef.current?.setAttribute('data-quality', String(quality))
     }
 
     const animate = () => {
@@ -254,7 +284,11 @@ export function HorizonHero() {
       stars.forEach((s) => ((s.material as THREE.ShaderMaterial).uniforms.time.value = time))
       nebMat.uniforms.time.value = time * 0.5
       haloMat.uniforms.time.value = time
-      haloMat.uniforms.intensity.value = (0.75 + p * 0.9 + Math.sin(time * 1.5) * 0.08) * (bloom.enabled ? 1 : 1.4)
+      const pulse = Math.sin(time * 1.5) * 0.08
+      haloMat.uniforms.intensity.value = (0.75 + p * 0.9 + pulse) * (bloom.enabled ? 1 : 1.25)
+      haloMat.uniforms.rayAmt.value = bloom.enabled ? 1 : 0.55
+      auraMat.uniforms.time.value = time
+      auraMat.uniforms.intensity.value = (bloom.enabled ? 0.08 : 0.85) * (1 + p * 0.4 + pulse)
 
       // câmera: aproxima da cruz conforme rola
       const tz = 300 - p * 520
@@ -284,6 +318,7 @@ export function HorizonHero() {
       }
       emberGeo.attributes.position.needsUpdate = true
 
+      crossMat.color.copy(bloom.enabled ? crossHot : crossFlat)
       if (bloom.enabled) composer.render()
       else renderer.render(scene, camera)
     }
