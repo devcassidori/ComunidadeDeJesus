@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@theme {
+  --color-night: #07060a;
+  --color-ink: #0e0b10;
+  --color-cream: #f4ede4;
+  --color-gold: #f5b453;
+  --color-ember: #ff710c;
+  --color-sky: #2dceff;
+  --color-champagne: #e8c08c;
+  --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-script: "Dancing Script", cursive;
+}
+
+html {
+  background: var(--color-night);
+  color: var(--color-cream);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+html, body { overflow-x: clip; }
+
+::selection { background: var(--color-gold); color: var(--color-night); }
+
+/* grain overlay */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 8s steps(10) infinite;
+}
+@keyframes grain {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-5%, 3%); }
+  40% { transform: translate(3%, -6%); }
+  60% { transform: translate(-7%, 5%); }
+  80% { transform: translate(6%, -2%); }
+}
+
+.text-gradient-gold {
+  background: linear-gradient(120deg, #fff4dc 0%, #f5b453 40%, #ff710c 70%, #fff4dc 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 6s linear infinite;
+}
+@keyframes shine { to { background-position: 200% center; } }
+
+/* hero title chars */
+.title-char { display: inline-block; will-change: transform; }
+
+/* marquee */
+@keyframes marquee { to { transform: translateX(-50%); } }
+.animate-marquee { animation: marquee 40s linear infinite; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* brilhos difusos sem filter: blur (leve para GPUs integradas) */
+.blob { pointer-events: none; }
+.blob-ember { background: radial-gradient(closest-side, rgb(255 113 12 / 0.16), transparent); }
+.blob-gold { background: radial-gradient(closest-side, rgb(245 180 83 / 0.28), transparent); }
+.blob-sky { background: radial-gradient(closest-side, rgb(45 206 255 / 0.12), transparent); }
+
+.font-display { font-variant-numeric: lining-nums tabular-nums; }
+
+@media (max-width: 767px), (pointer: coarse) {
+  .grain::after { animation: none; }
+}
+
+/* equalizador do podcast */
+.eq-bar { height: 20%; animation: eq 1s ease-in-out infinite alternate; }
+@keyframes eq { 0% { height: 15%; } 50% { height: 90%; } 100% { height: 35%; } }
+
+/* disco de vinil */
+.vinyl {
+  background:
+    radial-gradient(circle, transparent 33%, rgba(255,255,255,0.05) 33.5%, transparent 34%),
+    repeating-radial-gradient(circle, #141014 0 2px, #1d171c 2px 4px);
+  box-shadow: 0 30px 60px -20px rgba(0,0,0,0.9), inset 0 0 0 2px rgba(255,255,255,0.04);
+  animation: spin 6s linear infinite;
+}
+.vinyl::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 30deg, transparent 0 10%, rgba(255,220,170,0.18) 14%, transparent 22% 60%, rgba(255,220,170,0.12) 64%, transparent 72%);
+}
+@keyframes spin { to { rotate: 360deg; } }
