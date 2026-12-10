@@ -6,6 +6,8 @@ export const site = {
   cnpj: '02.362.215/0001-88',
   /** chave Pix = CNPJ (só números) */
   pix: '02362215000188',
+  /** conta para transferência (TED/depósito) */
+  banco: { nome: 'Bradesco', codigo: '237', agencia: '0312', conta: '67797-3' },
   endereco: 'Rua Rozo Lagoa, 109, Imirim',
   cidade: 'São Paulo, SP',
   cep: '02471-210',

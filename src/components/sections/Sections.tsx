@@ -292,19 +292,45 @@ export function Cultos() {
 }
 
 /* ----------------------------------------------------------------- OFERTA */
+async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text)
+  } catch {
+    const t = document.createElement('textarea')
+    t.value = text
+    document.body.appendChild(t)
+    t.select()
+    document.execCommand('copy')
+    t.remove()
+  }
+}
+
+/** Botão pequeno de copiar, usado nos dados bancários. */
+function CopyField({ value, label }: { value: string; label: string }) {
+  const [copied, setCopied] = useState(false)
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        await copyText(value)
+        setCopied(true)
+        setTimeout(() => setCopied(false), 2000)
+      }}
+      aria-label={copied ? `${label} copiada` : `Copiar ${label}`}
+      title={copied ? 'Copiado!' : `Copiar ${label}`}
+      className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border transition ${
+        copied ? 'border-emerald-400/60 bg-emerald-400/15 text-emerald-300' : 'border-white/10 bg-white/5 text-cream/60 hover:border-gold/50 hover:text-gold'
+      }`}
+    >
+      {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+    </button>
+  )
+}
+
 function CopyPix() {
   const [copied, setCopied] = useState(false)
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(site.pix)
-    } catch {
-      const t = document.createElement('textarea')
-      t.value = site.pix
-      document.body.appendChild(t)
-      t.select()
-      document.execCommand('copy')
-      t.remove()
-    }
+    await copyText(site.pix)
     setCopied(true)
     setTimeout(() => setCopied(false), 2500)
   }
@@ -331,14 +357,46 @@ export function Oferta() {
           <Reveal delay={0.1}>
             <p className="mt-8 max-w-lg text-lg leading-relaxed text-cream/70">
               Dízimos e ofertas são expressões de gratidão, fé e obediência a Deus. Você pode contribuir pelo Pix:
-              escaneie o QR Code ou copie a chave, que é o CNPJ da igreja.
+              escaneie o QR Code ou copie a chave, que é o CNPJ da igreja. Se preferir, faça uma transferência bancária.
             </p>
           </Reveal>
-          <Reveal delay={0.2}>
+          <Reveal delay={0.15}>
             <blockquote className="mt-10 border-l-2 border-gold/60 pl-6 font-display text-2xl italic text-cream/80">
               "Cada um dê conforme determinou em seu coração... porque Deus ama quem dá com alegria."
               <span className="mt-2 block font-sans text-xs not-italic uppercase tracking-[0.3em] text-cream/40">2 Coríntios 9:7</span>
             </blockquote>
+          </Reveal>
+          <Reveal delay={0.2}>
+            <div className="mt-10 max-w-lg rounded-3xl border border-white/10 bg-white/[0.03] p-5 sm:p-6">
+              <div className="flex items-center gap-3">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white shadow-[0_8px_24px_-10px_rgba(229,23,63,0.6)]">
+                  <img src="/bradesco.svg" alt="Bradesco" width={28} height={28} className="h-7 w-7" />
+                </span>
+                <div>
+                  <p className="text-[11px] uppercase tracking-[0.2em] text-cream/45">Transferência bancária</p>
+                  <p className="font-display text-2xl leading-tight">
+                    Banco {site.banco.nome} <span className="whitespace-nowrap text-cream/40">({site.banco.codigo})</span>
+                  </p>
+                </div>
+              </div>
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                {[
+                  { l: 'Agência', v: site.banco.agencia },
+                  { l: 'Conta corrente', v: site.banco.conta },
+                ].map((f) => (
+                  <div key={f.l} className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-night/40 py-2 pl-4 pr-2">
+                    <div>
+                      <p className="text-[11px] uppercase tracking-[0.25em] text-cream/45">{f.l}</p>
+                      <p className="font-mono text-lg tracking-wide text-cream">{f.v}</p>
+                    </div>
+                    <CopyField value={f.v} label={f.l.toLowerCase()} />
+                  </div>
+                ))}
+              </div>
+              <p className="mt-4 text-xs leading-relaxed text-cream/50">
+                Favorecido: Igreja Evangélica Comunidade de Jesus · <span className="whitespace-nowrap">CNPJ {site.cnpj}</span>
+              </p>
+            </div>
           </Reveal>
         </div>
 
