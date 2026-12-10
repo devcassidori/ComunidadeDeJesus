@@ -10,7 +10,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { Play } from 'lucide-react'
-import { social } from '@/data'
+import { img, social } from '@/data'
 
 const phases = [
   { kicker: 'Igreja Evangélica', title: ['Comunidade', 'de Jesus'], lines: ['Uma igreja no Imirim, em São Paulo,', 'de portas abertas pra você.'] },
@@ -354,6 +354,7 @@ export function HorizonHero() {
       .from('.p0 .title-char', { y: 160, opacity: 0, rotateX: -80, duration: 1.4, stagger: 0.035, ease: 'power4.out' }, '-=0.6')
       .from('.p0 .subtitle-line', { y: 40, opacity: 0, duration: 1, stagger: 0.15, ease: 'power3.out' }, '-=0.9')
       .fromTo('.hero-cta', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out' }, '-=0.6')
+    tl.from('.hero-logo', { scale: 0.6, opacity: 0, rotate: -12, duration: 1.3, ease: 'power3.out' }, 0.35)
     }, wrapRef)
 
     return () => {
@@ -394,13 +395,25 @@ export function HorizonHero() {
                 pointerEvents: (i === 0 ? op0 : op1) > 0.5 ? 'auto' : 'none',
               }}
             >
-              <span className="hero-kicker mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.35em] text-gold backdrop-blur">
+              <span className="hero-kicker mb-6 inline-flex items-center gap-2 rounded-full border border-gold/30 bg-night/60 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.35em] text-gold shadow-[0_6px_24px_-8px_rgba(0,0,0,0.8)] backdrop-blur-md">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-ember" /> {ph.kicker}
               </span>
-              <h1 className="font-display text-[clamp(3rem,9vw,8rem)] font-medium leading-[0.85] tracking-tight [perspective:600px]">
-                <span className="block">{split(ph.title[0])}</span>
-                <span className="block italic">{split(ph.title[1], 'text-gradient-gold title-char-gradient')}</span>
-              </h1>
+              <div className="flex items-center gap-[0.25em] text-[min(3rem,calc((100vw-3rem)/6.7))] md:text-[clamp(3rem,9vw,8rem)]">
+                {i === 0 && (
+                  <img
+                    src={img.logo}
+                    alt=""
+                    width={256}
+                    height={256}
+                    fetchPriority="high"
+                    className="hero-logo h-[1.5em] w-[1.5em] shrink-0 drop-shadow-[0_0_0.25em_rgba(245,180,83,0.45)]"
+                  />
+                )}
+                <h1 className="font-display font-medium leading-[0.85] tracking-tight [perspective:600px]">
+                  <span className="block">{split(ph.title[0])}</span>
+                  <span className="block italic">{split(ph.title[1], 'text-gradient-gold title-char-gradient')}</span>
+                </h1>
+              </div>
               <div className="mt-8 space-y-1 text-[15px] text-cream/75 min-[360px]:text-base md:text-xl">
                 {ph.lines.map((l) => (
                   <p key={l} className="subtitle-line">{l}</p>
