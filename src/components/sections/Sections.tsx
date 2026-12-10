@@ -255,7 +255,14 @@ export function Cultos() {
                   >
                     <div className="flex items-center justify-between text-cream/50">
                       <CalendarDays className="h-5 w-5" />
-                      {isNext && <span className="rounded-full bg-gold px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-night">Próximo</span>}
+                      {isNext &&
+                        (live ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-ember px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-night">
+                            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-night" /> Agora
+                          </span>
+                        ) : (
+                          <span className="rounded-full bg-gold px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-night">Próximo</span>
+                        ))}
                     </div>
                     <p className="mt-10 text-xs uppercase tracking-[0.3em] text-gold">{c.diaNome}</p>
                     <p className="mt-1 font-display text-7xl leading-none">
