@@ -58,10 +58,10 @@ html, body { overflow-x: clip; }
 
 /* hero title chars */
 .title-char { display: inline-block; will-change: transform; }
-
-/* marquee */
-@keyframes marquee { to { transform: translateX(-50%); } }
-.animate-marquee { animation: marquee 40s linear infinite; }
+/* letras em degradê: o background-clip só pinta dentro da caixa da letra, e a linha do
+   título é apertada. A folga (compensada pela margem negativa) deixa o degradê cobrir a
+   perna do "J" e as pontas do itálico sem mudar o espaçamento. */
+.title-char-gradient { padding: 0.2em 0.08em 0.25em; margin: -0.2em -0.04em -0.25em -0.08em; }
 
 
 @media (prefers-reduced-motion: reduce) {

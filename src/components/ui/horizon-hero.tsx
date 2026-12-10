@@ -386,7 +386,7 @@ export function HorizonHero() {
           {phases.map((ph, i) => (
             <div
               key={i}
-              className={`p${i} absolute inset-x-0 bottom-[12vh] flex flex-col items-center px-6 md:bottom-[10vh]`}
+              className={`p${i} absolute inset-x-0 bottom-[12vh] flex flex-col items-center px-0 sm:px-6 md:bottom-[10vh]`}
               style={{
                 opacity: i === 0 ? op0 : op1,
                 transform: `translateY(${i === 0 ? -progress * 120 : (1 - op1) * 60}px) scale(${i === 0 ? 1 + progress * 0.15 : 0.95 + op1 * 0.05})`,
@@ -399,9 +399,9 @@ export function HorizonHero() {
               </span>
               <h1 className="font-display text-[clamp(3rem,9vw,8rem)] font-medium leading-[0.85] tracking-tight [perspective:600px]">
                 <span className="block">{split(ph.title[0])}</span>
-                <span className="block italic">{split(ph.title[1], 'text-gradient-gold pr-[0.04em]')}</span>
+                <span className="block italic">{split(ph.title[1], 'text-gradient-gold title-char-gradient')}</span>
               </h1>
-              <div className="mt-8 space-y-1 text-base text-cream/75 md:text-xl">
+              <div className="mt-8 space-y-1 text-[15px] text-cream/75 min-[360px]:text-base md:text-xl">
                 {ph.lines.map((l) => (
                   <p key={l} className="subtitle-line">{l}</p>
                 ))}
