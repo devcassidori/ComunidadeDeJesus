@@ -1,10 +1,11 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { motion, useScroll, useTransform } from 'motion/react'
-import { Check, Copy, BookOpen, Church, Crown, Flame, HandHeart, Heart, Mail, MapPin, QrCode, Sparkles, Users, Clock, CalendarDays, ArrowUpRight } from 'lucide-react'
+import { Check, Copy, BookOpen, Church, Crown, Flame, HandHeart, Heart, Mail, MapPin, QrCode, Sparkles, Users, Clock, CalendarDays, ArrowUpRight, X } from 'lucide-react'
 import { GlowCard } from '@/components/ui/spotlight-card'
 import { Reveal, ScrollText, SectionTitle, Tilt, Magnetic } from '@/components/ui/effects'
 import { Apple, Facebook, GooglePlay, Instagram, Spotify, Tiktok, Youtube } from '@/components/ui/brand-icons'
-import { cultos, img, missao, pastores, site, social, valores, visao } from '@/data'
+import { cultos, img, missao, pastores, seo, site, social, valores, visao } from '@/data'
+import { scroller } from '@/lib/scroll'
 
 const ANO = new Date().getFullYear()
 
@@ -227,6 +228,21 @@ export function Cultos() {
             <p className="mt-2 text-cream/60">
               {nxt.c.diaNome}, às {nxt.c.hora}h
             </p>
+            {live && (
+              <div className="mt-8 flex justify-center">
+                <Magnetic>
+                  <a
+                    href={social.aoVivo}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group relative inline-flex items-center gap-3 overflow-hidden rounded-full bg-[#ff0033] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_10px_40px_-10px_rgba(255,0,51,0.7)] transition hover:scale-[1.03]"
+                  >
+                    <Youtube className="h-5 w-5" /> Assistir ao vivo
+                    <span className="absolute inset-0 -translate-x-full bg-white/30 transition-transform duration-700 group-hover:translate-x-full" />
+                  </a>
+                </Magnetic>
+              </div>
+            )}
             {!live && (
               <div className="mt-8 grid grid-cols-4 gap-3">
                 {parts.map(([l, v]) => (
@@ -609,6 +625,53 @@ export function Podcast() {
   )
 }
 
+/* ------------------------------------------------------------ MODAL SEO */
+/* <dialog> nativo: fecha no Esc, prende o foco e o texto fica no HTML para o Google. */
+function SeoModal() {
+  const ref = useRef<HTMLDialogElement>(null)
+  const open = () => {
+    scroller.lenis?.stop()
+    ref.current?.showModal()
+  }
+  return (
+    <>
+      <button type="button" onClick={open} className="inline-block py-3 hover:text-cream">
+        SEO
+      </button>
+      <dialog
+        ref={ref}
+        aria-labelledby="seo-titulo"
+        onClose={() => scroller.lenis?.start()}
+        onClick={(e) => e.target === e.currentTarget && ref.current?.close()}
+        className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-2xl overflow-hidden rounded-[2rem] border border-white/10 bg-ink p-0 text-left text-cream shadow-2xl backdrop:bg-night/80 backdrop:backdrop-blur-sm"
+      >
+        <div data-lenis-prevent className="max-h-[85dvh] overflow-y-auto p-8 md:p-10">
+          <div className="flex items-start justify-between gap-6">
+            <h2 id="seo-titulo" className="font-display text-3xl leading-tight md:text-4xl">
+              {seo.titulo}
+            </h2>
+            <button
+              type="button"
+              onClick={() => ref.current?.close()}
+              aria-label="Fechar"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/15 transition hover:border-gold hover:bg-gold hover:text-night"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+          <ul className="mt-6 flex flex-wrap gap-2">
+            {seo.palavras.map((k) => (
+              <li key={k} className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-cream/65 md:text-sm">
+                {k}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </dialog>
+    </>
+  )
+}
+
 /* -------------------------------------------------------------- CONTATO */
 export function Contato() {
   const redes = [
@@ -704,9 +767,13 @@ export function Contato() {
             </p>
           </div>
           <div className="flex flex-col items-center gap-1 md:items-end">
-            <a href={site.termos} target="_blank" rel="noreferrer" className="inline-block py-3 hover:text-cream">
-              Termos e Política de Privacidade
-            </a>
+            <div className="flex items-center gap-4">
+              <a href={site.termos} target="_blank" rel="noreferrer" className="inline-block py-3 hover:text-cream">
+                Termos e Política de Privacidade
+              </a>
+              <span aria-hidden="true" className="text-cream/20">·</span>
+              <SeoModal />
+            </div>
             <p>
               Desenvolvido por{' '}
               <a href="https://cassidori.dev" target="_blank" rel="noopener noreferrer" className="inline-block py-3 text-gold hover:underline">
