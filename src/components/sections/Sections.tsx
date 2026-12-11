@@ -235,9 +235,9 @@ export function Cultos() {
                     href={social.aoVivo}
                     target="_blank"
                     rel="noreferrer"
-                    className="group relative inline-flex items-center gap-3 overflow-hidden rounded-full bg-[#ff0033] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_10px_40px_-10px_rgba(255,0,51,0.7)] transition hover:scale-[1.03]"
+                    className="group relative inline-flex items-center gap-3 overflow-hidden rounded-full bg-[#ff0033] px-7 py-3.5 text-sm font-semibold text-white live-pulse transition hover:scale-[1.03]"
                   >
-                    <Youtube className="h-5 w-5" /> Assistir ao vivo
+                    <Youtube className="live-dot h-5 w-5" /> Assistir ao vivo
                     <span className="absolute inset-0 -translate-x-full bg-white/30 transition-transform duration-700 group-hover:translate-x-full" />
                   </a>
                 </Magnetic>

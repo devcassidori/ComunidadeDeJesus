@@ -63,6 +63,15 @@ html, body { overflow-x: clip; }
    perna do "J" e as pontas do itálico sem mudar o espaçamento. */
 .title-char-gradient { padding: 0.2em 0.08em 0.25em; margin: -0.2em -0.04em -0.25em -0.08em; }
 
+/* botão "Assistir ao vivo": onda vermelha saindo do botão (box-shadow não é cortado pelo overflow-hidden) */
+.live-pulse { animation: live-pulse 1.8s ease-out infinite; }
+@keyframes live-pulse {
+  0%   { box-shadow: 0 10px 40px -10px rgb(255 0 51 / 0.7), 0 0 0 0 rgb(255 0 51 / 0.65); }
+  70%  { box-shadow: 0 10px 40px -10px rgb(255 0 51 / 0.7), 0 0 0 18px rgb(255 0 51 / 0); }
+  100% { box-shadow: 0 10px 40px -10px rgb(255 0 51 / 0.7), 0 0 0 0 rgb(255 0 51 / 0); }
+}
+.live-dot { animation: live-dot 1.8s ease-in-out infinite; }
+@keyframes live-dot { 0%, 100% { scale: 1; } 50% { scale: 1.18; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
