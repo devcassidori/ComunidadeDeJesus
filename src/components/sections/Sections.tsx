@@ -243,6 +243,11 @@ export function Cultos() {
                 </Magnetic>
               </div>
             )}
+            {live && (
+              <p className="mx-auto mt-4 max-w-sm text-xs leading-relaxed text-cream/45">
+                Se a transmissão não estiver no ar, você vai para o canal da igreja no YouTube, onde pode assistir aos cultos anteriores.
+              </p>
+            )}
             {!live && (
               <div className="mt-8 grid grid-cols-4 gap-3">
                 {parts.map(([l, v]) => (
