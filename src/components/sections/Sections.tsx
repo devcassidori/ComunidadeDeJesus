@@ -245,7 +245,7 @@ export function Cultos() {
             )}
             {live && (
               <p className="mx-auto mt-4 max-w-sm text-xs leading-relaxed text-cream/45">
-                Se a transmissão não estiver no ar, você vai para o canal da igreja no YouTube, onde pode assistir aos cultos anteriores.
+                Se a transmissão não estiver no ar, ou se a live de hoje já tiver terminado, você vai para o canal da igreja no YouTube, onde pode assistir aos cultos anteriores. Em breve esta área será atualizada para o próximo culto.
               </p>
             )}
             {!live && (
