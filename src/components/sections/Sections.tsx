@@ -114,6 +114,19 @@ export function Lideranca() {
     if (fixo !== null) setAtivo(fixo)
   }
 
+  /* Ao sair da seção, o pastor clicado perde o clique e o foco apaga. */
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) return
+      setFixo(null)
+      setSobre(null)
+    })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
   const destacar = (i: number) => {
     const desligar = fixo === i
     setFixo(desligar ? null : i)
