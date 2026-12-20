@@ -63,7 +63,16 @@ export const valores = [
   { titulo: 'Reino', texto: 'Compromisso com o Reino de Deus, também fora das paredes da igreja.' },
 ]
 
-export const pastores = ['Pastor Daniel', 'Pastora Marina', 'Pastor Marcio', 'Pastora Selma']
+/**
+ * foco: centro do rosto de cada pastor na imagem /pastores.webp (em %),
+ * usado para posicionar o foco de luz ao clicar ou passar o mouse no card.
+ */
+export const pastores = [
+  { titulo: 'Pastor', nome: 'Daniel', foto: '/pastores/daniel.webp', foco: { x: 47, y: 57 } },
+  { titulo: 'Pastora', nome: 'Marina', foto: '/pastores/marina.webp', foco: { x: 79, y: 46 } },
+  { titulo: 'Pastor', nome: 'Marcio', foto: '/pastores/marcio.webp', foco: { x: 52, y: 14 } },
+  { titulo: 'Pastora', nome: 'Selma', foto: '/pastores/selma.webp', foco: { x: 22, y: 33 } },
+]
 
 /** dia: 0 = domingo … 6 = sábado */
 export const cultos = [

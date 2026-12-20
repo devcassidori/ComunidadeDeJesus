@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { motion, useScroll, useTransform } from 'motion/react'
 import { Check, Copy, BookOpen, Church, Crown, Flame, HandHeart, Heart, Mail, MapPin, QrCode, Sparkles, Users, Clock, CalendarDays, ArrowUpRight, X } from 'lucide-react'
 import { GlowCard } from '@/components/ui/spotlight-card'
@@ -91,13 +91,51 @@ export function Lideranca() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
   const y = useTransform(scrollYProgress, [0, 1], [80, -80])
   const rot = useTransform(scrollYProgress, [0, 1], [5, -5])
+  const fotoRef = useRef<HTMLDivElement>(null)
+  /*
+   * Pastor em destaque: o clique fixa o foco; o mouse por cima mostra o foco
+   * enquanto estiver no card. `ativo` guarda a última posição para apagar no lugar.
+   */
+  const [fixo, setFixo] = useState<number | null>(null)
+  const [sobre, setSobre] = useState<number | null>(null)
+  const [ativo, setAtivo] = useState(0)
+  const alvo = sobre ?? fixo
+  const aceso = alvo !== null
+  const foco = pastores[ativo].foco
+
+  const entrar = (i: number, e: PointerEvent) => {
+    if (e.pointerType !== 'mouse') return
+    setSobre(i)
+    setAtivo(i)
+  }
+  const sair = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse') return
+    setSobre(null)
+    if (fixo !== null) setAtivo(fixo)
+  }
+
+  const destacar = (i: number) => {
+    const desligar = fixo === i
+    setFixo(desligar ? null : i)
+    setAtivo(i)
+    if (desligar) return
+    /* No celular a foto fica acima dos cards: rola até ela se estiver fora da tela. */
+    const el = fotoRef.current
+    if (!el || !window.matchMedia('(max-width: 1023px)').matches) return
+    const r = el.getBoundingClientRect()
+    if (r.top < 0 || r.bottom > window.innerHeight) {
+      if (scroller.lenis) scroller.lenis.scrollTo(el, { offset: -80, duration: 1.1 })
+      else el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+  }
+
   return (
     <section id="lideranca" ref={ref} className="relative overflow-x-clip px-6 py-32 md:py-44">
       <div className="mx-auto grid max-w-6xl items-center gap-16 lg:grid-cols-[1.1fr_1fr]">
         <motion.div style={{ y }} className="relative mx-auto w-full max-w-lg lg:max-w-none">
           <motion.div style={{ rotate: rot }} className="absolute -inset-3 rounded-[2.5rem] border border-gold/20 sm:-inset-6 lg:-inset-3 xl:-inset-6" />
           <Tilt max={10} className="relative">
-            <div className="group relative overflow-hidden rounded-[2rem] border border-white/10 bg-ink shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)]">
+            <div ref={fotoRef} className="group relative overflow-hidden rounded-[2rem] border border-white/10 bg-ink shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)]">
               <img
                 src={img.pastores}
                 alt="Pastor Daniel, Pastora Marina, Pastor Marcio e Pastora Selma"
@@ -110,6 +148,52 @@ export function Lideranca() {
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-ember/40 via-transparent to-gold/30 opacity-50 mix-blend-color transition-opacity duration-700 group-hover:opacity-90" />
               <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_68%_20%,rgba(245,180,83,0.35),transparent_45%)] mix-blend-screen" />
               <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-night to-transparent" />
+
+              {/* Foco de luz no pastor selecionado */}
+              <div
+                aria-hidden
+                className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${aceso ? 'opacity-100' : 'opacity-0'}`}
+              >
+                <div className="absolute inset-0 transition duration-[1.2s] ease-out group-hover:scale-[1.04]">
+                  {/* escurece tudo, menos um círculo suave em volta do rosto */}
+                  <div
+                    className="absolute aspect-square w-[50%] -translate-x-1/2 -translate-y-1/2 rounded-full transition-[left,top] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                    style={{
+                      left: `${foco.x}%`,
+                      top: `${foco.y}%`,
+                      background: 'radial-gradient(circle, transparent 34%, rgb(7 6 10 / 0.8) 70%)',
+                      boxShadow: '0 0 0 300vmax rgb(7 6 10 / 0.8)',
+                    }}
+                  />
+                  {/* feixe de luz descendo do alto até o rosto */}
+                  <div
+                    className="absolute top-0 w-[30%] -translate-x-1/2 mix-blend-screen transition-[left,height] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                    style={{
+                      left: `${foco.x}%`,
+                      height: `${foco.y + 4}%`,
+                      background: 'radial-gradient(ellipse 50% 100% at 50% 100%, rgb(255 214 150 / 0.2), transparent 75%)',
+                    }}
+                  />
+                  {/* brilho quente sobre o rosto */}
+                  <div
+                    className="absolute aspect-square w-[40%] -translate-x-1/2 -translate-y-1/2 rounded-full mix-blend-screen transition-[left,top] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                    style={{
+                      left: `${foco.x}%`,
+                      top: `${foco.y}%`,
+                      background: 'radial-gradient(circle, rgb(255 214 150 / 0.32), rgb(245 180 83 / 0.1) 45%, transparent 68%)',
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* nome do pastor em destaque */}
+              <p
+                aria-live="polite"
+                className={`pointer-events-none absolute inset-x-0 bottom-5 text-center transition duration-500 ${aceso ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}
+              >
+                <span className="block text-[11px] uppercase tracking-[0.3em] text-gold/80">{pastores[ativo].titulo}</span>
+                <span className="font-display text-3xl text-cream">{pastores[ativo].nome}</span>
+              </p>
             </div>
           </Tilt>
         </motion.div>
@@ -119,19 +203,44 @@ export function Lideranca() {
             {'Nossos pastores são servos comprometidos com o Reino de Deus, unidos no propósito de amar pessoas, ensinar a Palavra e cuidar da igreja. Lideram com oração, fé e compromisso, e estão disponíveis para ouvir, aconselhar e caminhar com cada membro.'}
           </ScrollText>
           <div className="mt-10 grid grid-cols-2 gap-3">
-            {pastores.map((p, i) => (
-              <Reveal key={p} delay={0.15 + i * 0.07}>
-                <div className="group flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition hover:border-gold/40 hover:bg-white/[0.06]">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-gold to-ember font-display text-lg text-night">
-                    {p.split(' ')[1][0]}
-                  </span>
-                  <div>
-                    <p className="text-[11px] uppercase tracking-[0.25em] text-cream/45">{p.split(' ')[0]}</p>
-                    <p className="font-display text-xl">{p.split(' ')[1]}</p>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
+            {pastores.map((p, i) => {
+              const sel = alvo === i
+              return (
+                <Reveal key={p.nome} delay={0.15 + i * 0.07}>
+                  <button
+                    type="button"
+                    onClick={() => destacar(i)}
+                    onPointerEnter={(e) => entrar(i, e)}
+                    onPointerLeave={sair}
+                    aria-pressed={fixo === i}
+                    aria-label={`Destacar ${p.titulo} ${p.nome} na foto`}
+                    className={`group flex w-full cursor-pointer items-center gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold ${
+                      sel
+                        ? 'border-gold/60 bg-gold/[0.08] shadow-[0_0_30px_-8px_rgba(245,180,83,0.45)]'
+                        : 'border-white/10 bg-white/[0.03] hover:border-gold/40 hover:bg-white/[0.06]'
+                    }`}
+                  >
+                    <span
+                      className={`relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-gold to-ember p-[2px] transition ${sel ? 'scale-105' : ''}`}
+                    >
+                      <img
+                        src={p.foto}
+                        alt=""
+                        width={192}
+                        height={192}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full rounded-full object-cover"
+                      />
+                    </span>
+                    <div>
+                      <p className="text-[11px] uppercase tracking-[0.25em] text-cream/45">{p.titulo}</p>
+                      <p className={`font-display text-xl transition ${sel ? 'text-gold' : ''}`}>{p.nome}</p>
+                    </div>
+                  </button>
+                </Reveal>
+              )
+            })}
           </div>
         </div>
       </div>
