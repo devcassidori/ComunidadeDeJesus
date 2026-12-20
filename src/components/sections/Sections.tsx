@@ -186,23 +186,6 @@ export function Lideranca() {
                 </div>
               </div>
 
-              {/* áreas sobre os rostos: passar o mouse ou tocar acende o foco no pastor */}
-              <div className="absolute inset-0 transition duration-[1.2s] ease-out group-hover:scale-[1.04]">
-                {pastores.map((p, i) => (
-                  <button
-                    key={p.nome}
-                    type="button"
-                    tabIndex={-1}
-                    aria-hidden
-                    onClick={() => destacar(i)}
-                    onPointerEnter={(e) => entrar(i, e)}
-                    onPointerLeave={sair}
-                    className="absolute aspect-square w-[20%] -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full"
-                    style={{ left: `${p.foco.x}%`, top: `${p.foco.y}%` }}
-                  />
-                ))}
-              </div>
-
               {/* nome do pastor em destaque */}
               <p
                 aria-live="polite"
